@@ -1,7 +1,14 @@
 package com.example.woods.data.model
 
+import androidx.annotation.DrawableRes
+
 data class TechnicalResource(val title: String, val content: String, val url: String? = null)
-data class TutorialStep(val title: String, val description: String)
+data class TutorialIllustration(@param:DrawableRes val drawable: Int, val description: String)
+data class TutorialStep(
+    val title: String,
+    val description: String,
+    val illustration: TutorialIllustration? = null
+)
 data class ConstructionSolution(
     val id: String,
     val name: String,

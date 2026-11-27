@@ -28,8 +28,13 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.*
 import com.example.woods.AppContainer
+import com.example.woods.data.remote.Lugar
+import com.example.woods.ui.screens.account.AccountProfile
+import com.example.woods.ui.screens.account.AccountState
+import com.example.woods.ui.screens.account.AccountViewModel
 import com.example.woods.ui.screens.catalog.*
 import com.example.woods.ui.screens.home.HomeScreen
+import com.example.woods.ui.screens.home.PronosticoViewModel
 import com.example.woods.ui.screens.home.ConstructionHomeScreen
 import com.example.woods.ui.screens.home.FurnitureHomeScreen
 import com.example.woods.ui.screens.home.PersonalHomeScreen
@@ -37,7 +42,7 @@ import com.example.woods.ui.screens.detail.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WoodsNavHost(container: AppContainer) {
+fun WoodsNavHost(container: AppContainer, cuenta: AccountState, vmCuenta: AccountViewModel, lugar: Lugar) {
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
     val route = entry?.destination?.route
@@ -54,6 +59,7 @@ fun WoodsNavHost(container: AppContainer) {
                         Routes.FURNITURE -> "Muebles"
                         Routes.PERSONAL -> "Proyectos personales"
                         Routes.OPTIONS -> "Alternativas"
+                        "account" -> "Cuenta"
                         "image_credits" -> "Créditos de fotografías"
                         else -> "Woods"
                     })
@@ -62,6 +68,16 @@ fun WoodsNavHost(container: AppContainer) {
             navigationIcon = {
                 if (canGoBack) IconButton(onClick = { navController.popBackStack() }) {
                     Icon(painterResource(R.drawable.ic_woods_back), "Volver")
+                }
+            },
+            actions = {
+                if (route == Routes.HOME) {
+                    TextButton(onClick = {
+                        vmCuenta.cargarPerfil()
+                        navController.navigate("account") { launchSingleTop = true }
+                    }) {
+                        Text("Mi perfil", color = MaterialTheme.colorScheme.onPrimary)
+                    }
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary,
@@ -89,10 +105,20 @@ fun WoodsNavHost(container: AppContainer) {
                     onPersonal = { navController.navigate(Routes.PERSONAL) },
                     onCredits = { navController.navigate("image_credits") })
             }
+            composable("account") { AccountProfile(cuenta, vmCuenta, container.pronosticoRepository) }
             composable("image_credits") { WoodsImageCreditsScreen() }
             composable(Routes.CONSTRUCTION) {
-                ConstructionHomeScreen(onCategory = { navController.navigate(Routes.catalog(it)) },
-                    onExplore = { navController.navigate(Routes.catalog()) })
+                val vm: PronosticoViewModel = viewModel(key = "pronostico:${lugar.id}", factory = viewModelFactory {
+                    initializer { PronosticoViewModel(container.pronosticoRepository, lugar) }
+                })
+                val pronostico by vm.uiState.collectAsStateWithLifecycle()
+                ConstructionHomeScreen(
+                    onCategory = { navController.navigate(Routes.catalog(it)) },
+                    onExplore = { navController.navigate(Routes.catalog()) },
+                    pronostico = pronostico,
+                    lugar = lugar.etiqueta,
+                    onConsultarPronostico = vm::consultar
+                )
             }
             composable(Routes.FURNITURE) {
                 FurnitureHomeScreen(onCategory = { navController.navigate(Routes.catalog(it, "furniture")) },

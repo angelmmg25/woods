@@ -1,7 +1,23 @@
+import java.net.URI
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+}
+
+val woodsDebugUrl = providers.gradleProperty("woodsDebugUrl").orElse("http://10.0.2.2:8087/")
+val woodsReleaseUrl = providers.gradleProperty("woodsReleaseUrl").orElse("")
+
+fun woodsUrlLiteral(valor: String, permitirHttp: Boolean): String {
+    if (valor.isEmpty()) return "\"\""
+    val url = URI(valor)
+    require(url.host != null && (url.scheme == "https" || (permitirHttp && url.scheme == "http"))
+            && url.rawUserInfo == null && url.rawQuery == null && url.rawFragment == null
+            && url.rawPath in listOf("", "/")) {
+        "Usa la URL base de Usuarios, sin rutas ni credenciales. Release requiere HTTPS."
+    }
+    return "\"${url.toASCIIString().trimEnd('/')}/\""
 }
 
 android {
@@ -23,7 +39,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "USUARIOS_API_URL", woodsUrlLiteral(woodsDebugUrl.get(), true))
+        }
         release {
+            buildConfigField("String", "USUARIOS_API_URL", woodsUrlLiteral(woodsReleaseUrl.get(), false))
             optimization {
                 enable = false
             }
@@ -35,10 +55,13 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
 dependencies {
+    implementation(libs.retrofit.core)
+    implementation(libs.retrofit.gson)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

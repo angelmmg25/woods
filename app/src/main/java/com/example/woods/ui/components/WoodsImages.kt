@@ -179,7 +179,7 @@ object WoodsImages {
     fun sectionIcon(title: String): Int = when (title) {
         "Por qué elegir esta alternativa" -> R.drawable.ic_woods_leaf
         "Herramientas y materiales" -> R.drawable.ic_woods_tools
-        "Guía paso a paso" -> R.drawable.ic_woods_list
+        "Tutorial ilustrado" -> R.drawable.ic_woods_list
         "Cuidados y mantenimiento" -> R.drawable.ic_woods_care
         "Maderas y origen" -> R.drawable.ic_woods_origin
         "Proyecto y sistema" -> R.drawable.ic_woods_home

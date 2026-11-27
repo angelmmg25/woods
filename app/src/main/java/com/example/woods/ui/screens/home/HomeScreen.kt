@@ -24,7 +24,8 @@ fun HomeScreen(onConstruction: () -> Unit, onFurniture: () -> Unit, onPersonal: 
 
 @Composable
 private fun CategoryHome(title: String, categories: List<Pair<String, String>>,
-                         onCategory: (String) -> Unit, onExplore: () -> Unit, exploreLabel: String) {
+                         onCategory: (String) -> Unit, onExplore: () -> Unit, exploreLabel: String,
+                         contenidoAdicional: (@Composable () -> Unit)? = null) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
@@ -32,6 +33,7 @@ private fun CategoryHome(title: String, categories: List<Pair<String, String>>,
             Text("Elige lo que quieres construir.", style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
         }
+        contenidoAdicional?.let { contenido -> item(key = "contenido_adicional") { contenido() } }
         categories.forEach { (category, photo) ->
             item(key = category) { WoodsCoverCard(category, photo, { onCategory(category) }) }
         }
@@ -40,9 +42,17 @@ private fun CategoryHome(title: String, categories: List<Pair<String, String>>,
 }
 
 @Composable
-fun ConstructionHomeScreen(onCategory: (String) -> Unit, onExplore: () -> Unit) =
-    CategoryHome("Construcción y mejoras del hogar", listOf("Muros" to "wall", "Pisos" to "floor",
-        "Techos" to "roof"), onCategory, onExplore, "Ver todos los proyectos de construcción")
+fun ConstructionHomeScreen(
+    onCategory: (String) -> Unit,
+    onExplore: () -> Unit,
+    pronostico: EstadoPronostico,
+    lugar: String,
+    onConsultarPronostico: () -> Unit
+) = CategoryHome(
+    "Construcción y mejoras del hogar",
+    listOf("Muros" to "wall", "Pisos" to "floor", "Techos" to "roof"),
+    onCategory, onExplore, "Ver todos los proyectos de construcción"
+) { PronosticoCard(lugar, pronostico, onConsultarPronostico) }
 
 @Composable
 fun FurnitureHomeScreen(onCategory: (String) -> Unit, onExplore: () -> Unit) =

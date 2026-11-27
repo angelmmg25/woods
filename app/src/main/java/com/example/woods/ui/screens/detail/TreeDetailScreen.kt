@@ -57,62 +57,77 @@ fun SolutionDetailScreen(state: SolutionDetailUiState, onOpen: (String) -> Unit,
     val keyboard = LocalSoftwareKeyboardController.current
     val solution = state.solution
     var showObservationForm by rememberSaveable(state.solution?.id) { mutableStateOf(false) }
-    var selectedSection by rememberSaveable(solution?.id) { mutableStateOf<Int?>(null) }
+    var selectedSection by rememberSaveable(solution?.id) { mutableStateOf<String?>(null) }
     if (solution == null) {
         Text("Esta solución no está disponible. Vuelve al catálogo.", modifier = Modifier.padding(24.dp))
         return
     }
-    // The catalog remains the single source of technical content.
-    val sections = buildList<Pair<String, List<String>>> {
-        add("Proyecto y sistema" to listOf("Sistema: ${solution.system}", "Material: ${solution.material}", "Aplicación: ${solution.application}", "Qué resuelve: ${solution.need}"))
-        add("Por qué elegir esta alternativa" to listOf(solution.material, solution.woodReason))
-        add("Condiciones de fabricación e instalación" to solution.conditions)
-        add("Herramientas y materiales" to (listOf("Herramientas y equipo") + solution.tools + listOf("Materiales y componentes") + solution.components))
-        add("Preparación y limitaciones" to (listOf("Preparación") + solution.preparation + listOf("Alcance y limitaciones") + solution.considerations))
-        add("Guía paso a paso" to (listOf("Recorrido orientativo. Para ejecutar, sigue el proyecto y las instrucciones de los productos seleccionados.") + solution.tutorial.mapIndexed { index, step -> "${index + 1}. ${step.title}\n${step.description}" }))
-        if (solution.accessorySteps.isNotEmpty()) {
-            add(solution.accessoryTitle to (listOf("Materiales complementarios") + solution.accessoryMaterials + solution.accessorySteps.mapIndexed { index, step -> "${index + 1}. ${step.title}\n${step.description}" }))
-        }
-        add("Cuidados y mantenimiento" to solution.care)
-        add("Maderas y origen" to listOf(solution.species, solution.origin))
-        add("Fuentes técnicas" to emptyList())
-    }
-    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            WoodsPhoto(WoodsImages.projectKey(solution.projectId), solution.application,
-                Modifier.fillMaxWidth().height(210.dp).clip(MaterialTheme.shapes.medium))
-            Spacer(Modifier.height(8.dp))
-            Text("Referencia visual del proyecto", style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(14.dp))
-            Text(solution.category, color = MaterialTheme.colorScheme.secondary,
-                style = MaterialTheme.typography.labelLarge)
-            Text(solution.name, style = MaterialTheme.typography.headlineMedium)
-            Spacer(Modifier.height(10.dp))
-            Text(solution.description, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(16.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    WoodsMaterialPhoto(solution.species, Modifier.fillMaxWidth().height(104.dp))
-                    Text(WoodsImages.materialLabel(solution.species), style = MaterialTheme.typography.bodySmall)
-                }
-                if (!WoodsImages.materialKeys(solution.species).first().startsWith("origin_")) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        WoodsPhoto(WoodsImages.originKey(solution.species), "Origen de ${solution.species}",
-                            Modifier.fillMaxWidth().height(104.dp).clip(MaterialTheme.shapes.small))
-                        Text("Origen", style = MaterialTheme.typography.bodySmall)
-                    }
-                }
+    val guideTitle = "Tutorial ilustrado"
+    val sectionGroups = listOf(
+        "Sobre la solución" to listOf(
+            "Proyecto y sistema" to listOf(
+                "Sistema: ${solution.system}",
+                "Material: ${solution.material}",
+                "Aplicación: ${solution.application}",
+                "Qué resuelve: ${solution.need}"
+            ),
+            "Por qué elegir esta alternativa" to emptyList(),
+            "Maderas y origen" to emptyList()
+        ),
+        "Preparación e instalación" to buildList {
+            add("Condiciones de fabricación e instalación" to solution.conditions)
+            add("Herramientas y materiales" to emptyList())
+            add("Preparación y limitaciones" to (
+                    listOf("Preparación") + solution.preparation +
+                            listOf("Alcance y limitaciones") + solution.considerations
+                    ))
+            if (solution.accessorySteps.isNotEmpty()) {
+                add(solution.accessoryTitle to emptyList())
             }
-            Spacer(Modifier.height(12.dp))
-            Text("Consulta cada sección sin salir de la ficha.", style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        },
+        "Mantenimiento y referencias" to listOf(
+            "Cuidados y mantenimiento" to solution.care,
+            "Fuentes técnicas" to emptyList()
+        )
+    )
+    val openSection: (String) -> Unit = { title ->
+        focusManager.clearFocus()
+        keyboard?.hide()
+        selectedSection = title
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                WoodsPhoto(
+                    WoodsImages.projectKey(solution.projectId),
+                    "Referencia visual de ${solution.application}",
+                    Modifier.fillMaxWidth().height(210.dp).clip(MaterialTheme.shapes.medium)
+                )
+                Text(solution.category, color = MaterialTheme.colorScheme.secondary,
+                    style = MaterialTheme.typography.labelLarge)
+                Text(solution.application, style = MaterialTheme.typography.headlineMedium)
+                Text(solution.name, style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary)
+                Text(solution.description, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
-        items(sections.size) { index ->
-            WoodsSectionRow(sections[index].first, WoodsImages.sectionIcon(sections[index].first)) {
-                focusManager.clearFocus()
-                keyboard?.hide()
-                selectedSection = index
+        item {
+            Button(onClick = { openSection(guideTitle) }, modifier = Modifier.fillMaxWidth()) {
+                Text("Ver tutorial ilustrado", modifier = Modifier.padding(vertical = 4.dp))
+            }
+        }
+        sectionGroups.forEach { (heading, sections) ->
+            item {
+                Text(heading, style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(top = 8.dp))
+            }
+            items(sections, key = { it.first }) { (title, _) ->
+                WoodsSectionRow(title, WoodsImages.sectionIcon(title)) { openSection(title) }
             }
         }
         item {
@@ -159,9 +174,10 @@ fun SolutionDetailScreen(state: SolutionDetailUiState, onOpen: (String) -> Unit,
         item { Text("Síntesis educativa basada en fuentes técnicas. Verifica el manual del producto y las exigencias locales. Las dimensiones, uniones y cargas dependen del diseño; las techumbres requieren cálculo estructural.", style = MaterialTheme.typography.bodySmall) }
     }
     ObservationDeleteDialog(observationsState, onCancelDelete, onConfirmDelete)
-    selectedSection?.let { index ->
-        sections.getOrNull(index)?.let { section ->
-            SolutionInfoDialog(solution, section.first, section.second) { selectedSection = null }
-        }
+    selectedSection?.let { title ->
+        val lines = sectionGroups.firstNotNullOfOrNull { (_, sections) ->
+            sections.firstOrNull { it.first == title }?.second
+        }.orEmpty()
+        SolutionInfoDialog(solution, title, lines) { selectedSection = null }
     }
 }

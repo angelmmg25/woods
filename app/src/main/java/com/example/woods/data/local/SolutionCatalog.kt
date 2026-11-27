@@ -1,5 +1,6 @@
 package com.example.woods.data.local
 
+import com.example.woods.R
 import com.example.woods.data.model.*
 
 // Síntesis editorial: fuentes consultadas el 23-10-2026.
@@ -12,7 +13,46 @@ object SolutionCatalog {
         ConstructionProject("techo_cerchas", "Techos", "Techumbre con cerchas prefabricadas", "Cubrir una vivienda", "Cerchas prefabricadas", "Estructuras trianguladas diseñadas para sostener la cubierta; sus diagonales ocupan parte del espacio interior."),
         ConstructionProject("techo_atico", "Techos", "Techumbre diseñada para ático", "Disponer de espacio bajo la cubierta", "Cerchas habitables", "Cerchas tipo ático diseñadas con una zona interior aprovechable y un piso capaz de recibir las cargas previstas.")
     ) + FurnitureCatalog.projects + PersonalCatalog.projects
-    val solutions = listOf(
+    private val interiorCladdingTutorial = listOf(
+        TutorialStep(
+            "Revisar el muro",
+            "Comprueba que el muro esté seco, firme y parejo. Resuelve filtraciones o partes sueltas y localiza las instalaciones ocultas antes de perforar.",
+            TutorialIllustration(R.drawable.tutorial_muro_revision,
+                "Muro sin revestir con una lupa sobre la superficie y un trazado de instalaciones.")
+        ),
+        TutorialStep(
+            "Trazar la instalación",
+            "Define el sentido de las tablas. Marca una línea de referencia con el nivel y señala los puntos de apoyo según el sistema elegido.",
+            TutorialIllustration(R.drawable.tutorial_muro_trazado,
+                "Nivel sobre una línea horizontal de referencia y marcas verticales de apoyo.")
+        ),
+        TutorialStep(
+            "Preparar las tablas y el soporte",
+            "Mide y corta las tablas según el trazado. Prepara sus caras según el acabado e instala los listones de soporte si el sistema los requiere.",
+            TutorialIllustration(R.drawable.tutorial_muro_preparacion,
+                "Listones verticales sobre el muro y una tabla con una marca de corte.")
+        ),
+        TutorialStep(
+            "Alinear y fijar la primera tabla",
+            "Presenta la primera tabla sobre la línea de referencia. Comprueba su alineación y fíjala al soporte resistente. Respeta las holguras indicadas por el fabricante.",
+            TutorialIllustration(R.drawable.tutorial_muro_primera_tabla,
+                "Primera tabla alineada con un nivel y fijada sobre los puntos de apoyo.")
+        ),
+        TutorialStep(
+            "Instalar el resto del revestimiento",
+            "Coloca las tablas siguientes y revisa la alineación a medida que avanzas. Sigue las indicaciones del producto para encajar el perfil y colocar las fijaciones.",
+            TutorialIllustration(R.drawable.tutorial_muro_montaje,
+                "Varias tablas instaladas y la siguiente tabla alineada para continuar el montaje.")
+        ),
+        TutorialStep(
+            "Colocar remates y aplicar el acabado",
+            "Resuelve los encuentros con el piso y los bordes con los remates del sistema. Aplica el acabado indicado si la madera viene sin terminar.",
+            TutorialIllustration(R.drawable.tutorial_muro_remates,
+                "Muro revestido con remates en el borde y junto al piso, y una brocha para el acabado.")
+        )
+    )
+
+    val solutions = (listOf(
         ConstructionSolution(
             id = "muro_interior_pine",
             name = "Pino radiata · revestimiento",
@@ -26,7 +66,7 @@ object SolutionCatalog {
             preparation = listOf("Comprobar especie, calidad y acabado del producto seleccionado."),
             components = listOf("Tablas perfiladas para interior", "Listones de soporte si el sistema los requiere", "Fijaciones y terminaciones compatibles"),
             considerations = listOf("Revestir una pared no la convierte en muro estructural ni garantiza aislación térmica."),
-            tutorial = listOf(TutorialStep("Revisar el soporte","Localizar instalaciones y corregir humedad o piezas sueltas."),TutorialStep("Trazar y preparar","Marcar orientación y puntos de apoyo; cortar las tablas al trazado y preparar sus caras según el acabado."),TutorialStep("Montar el revestimiento","Instalar la subestructura cuando corresponda y fijar las tablas al soporte resistente, siguiendo el perfil y las holguras del proveedor."),TutorialStep("Terminar","Resolver esquinas y remates; aplicar el acabado si no viene de fábrica.")),
+            tutorial = interiorCladdingTutorial,
             resources = listOf(TechnicalResource("WoodSolutions · revestimientos interiores","Referencia técnica del sistema. Síntesis educativa en español; consultar el documento original y las instrucciones del producto. Las normas extranjeras citadas no sustituyen las exigencias locales.","https://www.woodsolutions.com.au/applications-products/interior/panelling-interior"),TechnicalResource("Especie o familia de productos","Consultar identificación y usos; la disponibilidad y especificación comercial deben confirmarse con el proveedor.","https://www.woodsolutions.com.au/wood-species/softwood/pine-radiata")),
             projectId = "muro_interior",
             species = "Pino radiata",
@@ -49,7 +89,7 @@ object SolutionCatalog {
             preparation = listOf("Evitar golpes al mecanizar y montar piezas blandas."),
             components = listOf("Tablas perfiladas para interior", "Listones de soporte si el sistema los requiere", "Fijaciones y terminaciones compatibles"),
             considerations = listOf("Revestir una pared no la convierte en muro estructural ni garantiza aislación térmica."),
-            tutorial = listOf(TutorialStep("Revisar el soporte","Localizar instalaciones y corregir humedad o piezas sueltas."),TutorialStep("Trazar y preparar","Marcar orientación y puntos de apoyo; cortar las tablas al trazado y preparar sus caras según el acabado."),TutorialStep("Montar el revestimiento","Instalar la subestructura cuando corresponda y fijar las tablas al soporte resistente, siguiendo el perfil y las holguras del proveedor."),TutorialStep("Terminar","Resolver esquinas y remates; aplicar el acabado si no viene de fábrica.")),
+            tutorial = interiorCladdingTutorial,
             resources = listOf(TechnicalResource("WoodSolutions · revestimientos interiores","Referencia técnica del sistema. Síntesis educativa en español; consultar el documento original y las instrucciones del producto. Las normas extranjeras citadas no sustituyen las exigencias locales.","https://www.woodsolutions.com.au/applications-products/interior/panelling-interior"),TechnicalResource("Especie o familia de productos","Consultar identificación y usos; la disponibilidad y especificación comercial deben confirmarse con el proveedor.","https://www.woodsolutions.com.au/wood-species/softwood/cedar-western-red")),
             projectId = "muro_interior",
             species = "Cedro rojo occidental",
@@ -72,7 +112,7 @@ object SolutionCatalog {
             preparation = listOf("Comprobar especie, calidad y acabado del producto seleccionado."),
             components = listOf("Tablas perfiladas para interior", "Listones de soporte si el sistema los requiere", "Fijaciones y terminaciones compatibles"),
             considerations = listOf("Revestir una pared no la convierte en muro estructural ni garantiza aislación térmica."),
-            tutorial = listOf(TutorialStep("Revisar el soporte","Localizar instalaciones y corregir humedad o piezas sueltas."),TutorialStep("Trazar y preparar","Marcar orientación y puntos de apoyo; cortar las tablas al trazado y preparar sus caras según el acabado."),TutorialStep("Montar el revestimiento","Instalar la subestructura cuando corresponda y fijar las tablas al soporte resistente, siguiendo el perfil y las holguras del proveedor."),TutorialStep("Terminar","Resolver esquinas y remates; aplicar el acabado si no viene de fábrica.")),
+            tutorial = interiorCladdingTutorial,
             resources = listOf(TechnicalResource("WoodSolutions · revestimientos interiores","Referencia técnica del sistema. Síntesis educativa en español; consultar el documento original y las instrucciones del producto. Las normas extranjeras citadas no sustituyen las exigencias locales.","https://www.woodsolutions.com.au/applications-products/interior/panelling-interior"),TechnicalResource("Especie o familia de productos","Consultar identificación y usos; la disponibilidad y especificación comercial deben confirmarse con el proveedor.","https://www.woodsolutions.com.au/wood-species/softwood/fir-douglas")),
             projectId = "muro_interior",
             species = "Pino Oregón / Douglas fir",
@@ -427,5 +467,5 @@ object SolutionCatalog {
             care = listOf("Revisar filtraciones, deformaciones y conexiones con personal competente.", "Mantener cubierta y evacuación de aguas; no agregar cargas sin revisión."),
             relatedIds = listOf("techo_atico_pine", "techo_atico_douglas")
         )
-    ) + FurnitureCatalog.solutions + PersonalCatalog.solutions
+    ) + FurnitureCatalog.solutions + PersonalCatalog.solutions).map(TutorialIllustrations::applyTo)
 }

@@ -3,6 +3,7 @@ package com.example.woods.ui.screens.detail
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -11,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -66,13 +68,9 @@ fun SolutionInfoDialog(solution: ConstructionSolution, title: String, lines: Lis
                             solution.components.forEach { InformationBullet(it) }
                             WoodsNote("Consulta las indicaciones del fabricante y utiliza protección adecuada.")
                         }
-                        "Guía paso a paso" -> {
-                            WoodsPhoto(WoodsImages.projectKey(solution.projectId), solution.application,
-                                Modifier.fillMaxWidth().height(160.dp))
-                            Text("Recorrido orientativo", style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            solution.tutorial.forEachIndexed { index, step -> NumberedStep(index + 1, step) }
+                        "Tutorial ilustrado" -> {
                             WoodsNote("Para ejecutar, sigue el proyecto y las instrucciones de los productos seleccionados.")
+                            solution.tutorial.forEachIndexed { index, step -> NumberedStep(index + 1, step) }
                         }
                         "Maderas y origen" -> {
                             WoodsPhoto(WoodsImages.originKey(solution.species), "Origen de ${solution.species}",
@@ -103,8 +101,6 @@ fun SolutionInfoDialog(solution: ConstructionSolution, title: String, lines: Lis
                             linkError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                         }
                         solution.accessoryTitle -> {
-                            WoodsPhoto(WoodsImages.projectKey(solution.projectId), solution.application,
-                                Modifier.fillMaxWidth().height(160.dp))
                             Text("Materiales complementarios", style = MaterialTheme.typography.titleMedium)
                             solution.accessoryMaterials.forEach { InformationBullet(it) }
                             solution.accessorySteps.forEachIndexed { index, step -> NumberedStep(index + 1, step) }
@@ -140,17 +136,27 @@ private fun InformationBullet(text: String) {
 
 @Composable
 private fun NumberedStep(number: Int, step: TutorialStep) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Surface(color = MaterialTheme.colorScheme.primary, shape = MaterialTheme.shapes.extraLarge) {
-            Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
-                Text(number.toString(), color = MaterialTheme.colorScheme.onPrimary,
-                    style = MaterialTheme.typography.titleMedium)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Surface(color = MaterialTheme.colorScheme.primary, shape = MaterialTheme.shapes.extraLarge) {
+                Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
+                    Text(number.toString(), color = MaterialTheme.colorScheme.onPrimary,
+                        style = MaterialTheme.typography.titleMedium)
+                }
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(step.title, style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary)
+                Text(step.description, style = MaterialTheme.typography.bodyMedium)
             }
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text(step.title, style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary)
-            Text(step.description, style = MaterialTheme.typography.bodyMedium)
+        step.illustration?.let { illustration ->
+            Image(
+                painter = painterResource(illustration.drawable),
+                contentDescription = illustration.description,
+                modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+                    .clip(MaterialTheme.shapes.medium)
+            )
         }
     }
 }

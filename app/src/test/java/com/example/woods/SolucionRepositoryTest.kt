@@ -1,5 +1,6 @@
 package com.example.woods
 
+import com.example.woods.data.model.TutorialStep
 import com.example.woods.data.repository.SolutionRepository
 import org.junit.Assert.*
 import org.junit.Test
@@ -47,7 +48,9 @@ class SolutionRepositoryTest {
     @Test fun detailsAndRelatedLinksAreCompleteAndStayInProject() {
         repository.search("", null, null).forEach { option ->
             assertEquals(option, repository.findById(option.id))
-            assertEquals(4, option.tutorial.size)
+            val expectedSteps = if (option.projectId == "muro_interior") 6 else 4
+            assertEquals(expectedSteps, option.tutorial.size)
+            assertIllustrated(option.tutorial)
             assertTrue(option.conditions.isNotEmpty())
             assertTrue(option.tools.isNotEmpty())
             assertTrue(option.care.isNotEmpty())
@@ -102,6 +105,7 @@ class SolutionRepositoryTest {
                 assertTrue(option.accessoryTitle.isNotBlank())
                 assertTrue(option.accessoryMaterials.isNotEmpty())
                 assertEquals(4, option.accessorySteps.size)
+                assertIllustrated(option.accessorySteps)
             } else {
                 assertTrue(option.accessorySteps.isEmpty())
             }
@@ -109,5 +113,12 @@ class SolutionRepositoryTest {
         repository.search("", null, null, section = "construction").forEach {
             assertTrue(it.accessorySteps.isEmpty())
         }
+    }
+
+    private fun assertIllustrated(steps: List<TutorialStep>) {
+        val illustrations = steps.mapNotNull { it.illustration }
+        assertEquals(steps.size, illustrations.size)
+        assertEquals(steps.size, illustrations.distinctBy { it.drawable }.size)
+        assertTrue(illustrations.all { it.description.isNotBlank() })
     }
 }
